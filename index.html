@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#131314">
+  <meta name="description" content="Atalho para abrir o Google Gemini.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <title>Gemini</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100svh;background:#131314;color:#e3e3e3;font:16px system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center}
+    main{width:min(92vw,420px);text-align:center;padding:32px 24px}
+    .logo{width:76px;height:76px;margin:0 auto 24px;border-radius:24px;background:linear-gradient(145deg,#4285f4,#a142f4 55%,#ea4335);display:grid;place-items:center;box-shadow:0 12px 40px #0008}
+    .spark{font-size:42px;color:white;line-height:1}
+    h1{font-size:28px;margin:0 0 10px;font-weight:650}
+    p{color:#aaa;margin:0 0 28px;line-height:1.5}
+    a,button{display:block;width:100%;border:0;border-radius:999px;padding:15px 20px;font:600 16px system-ui;text-decoration:none;cursor:pointer}
+    a{background:#d3e3fd;color:#10233f}
+    button{margin-top:12px;background:#303134;color:#e3e3e3}
+    small{display:block;color:#858585;margin-top:22px;line-height:1.5}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="logo"><span class="spark">✦</span></div>
+    <h1>Gemini</h1>
+    <p>Seu atalho para abrir o Google Gemini.</p>
+    <a id="open" href="https://gemini.google.com/app">Abrir Gemini</a>
+    <button id="install" hidden>Adicionar à tela inicial</button>
+    <small>Se o Gemini não abrir automaticamente, toque no botão acima.</small>
+  </main>
+  <script>
+    const target = "https://gemini.google.com/app";
+    let deferredPrompt;
+    const installButton = document.getElementById("install");
+
+    // Mostra a opção de instalação quando o navegador oferece o recurso.
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installButton.hidden = true;
+    });
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    // Tenta abrir o Gemini; mantém uma página de fallback caso o redirecionamento
+    // seja bloqueado pelo navegador.
+    setTimeout(() => { window.location.replace(target); }, 900);
+  </script>
+</body>
+</html>
